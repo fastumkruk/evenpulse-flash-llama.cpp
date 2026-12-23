@@ -698,6 +698,28 @@ struct llama_model_flint : public llama_model_base {
     std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
 };
 
+struct llama_model_evenpulse_flash : public llama_model_base {
+    llama_model_evenpulse_flash(const struct llama_model_params & params) : llama_model_base(params) {}
+    void load_arch_hparams(llama_model_loader & ml) override;
+    void load_arch_tensors(llama_model_loader & ml) override;
+
+    struct ggml_tensor * smear_gate = nullptr;
+
+    std::array<float, 512> resid_lambdas;
+    std::array<float, 512> x0_lambdas;
+    float smear_lambda   = 0.0f;
+    float backout_lambda = 0.0f;
+    int   backout_layer  = 0;
+
+    bool has_ve(int il) const { return il % 2 == (int) ((hparams.n_layer_all - 1) % 2); }
+
+    struct graph : public llm_graph_context {
+        graph(const llm_graph_params & params);
+    };
+
+    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
+};
+
 struct llama_model_qwen3vl : public llama_model_base {
     llama_model_qwen3vl(const struct llama_model_params & params) : llama_model_base(params) {}
     void load_arch_hparams(llama_model_loader & ml) override;

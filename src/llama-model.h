@@ -402,6 +402,9 @@ struct llama_layer {
     struct ggml_tensor * ffn_down_shexp     = nullptr;
     struct ggml_tensor * ffn_up_shexp       = nullptr;
 
+    // evenpulse-flash: value embeddings (ResFormer-style)
+    struct ggml_tensor * attn_ve      = nullptr;
+
     // ff adjugate experts (chexps)
     struct ggml_tensor * ffn_gate_chexps     = nullptr;
     struct ggml_tensor * ffn_down_chexps     = nullptr;

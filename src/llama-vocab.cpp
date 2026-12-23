@@ -577,6 +577,27 @@ llama_vocab_bpe_pre llama_vocab_get_bpe_pre(enum llama_vocab_pre_type type) {
                     unicode_split_llama3_nc),
             };
             break;
+        case LLAMA_VOCAB_PRE_TYPE_EVENPULSE:
+            res.regexes = {
+                // nanochat/rustbpe split pattern: llama3 with digits grouped by 2
+                llama_vocab_regex(
+                    // (?i:'s|'t|'d|'m|'ll|'ve|'re)
+                    contractions_i
+                        // [^\r\n\p{L}\p{N}]?\p{L}+
+                        | (prefix + plus(L))
+                        // \p{N}{1,2}
+                        | rep(N, 1, 2)
+                        // <space>?[^\s\p{L}\p{N}]+[\r\n]*
+                        | (punct + star(crlf))
+                        // \s*[\r\n]
+                        | (star(space) + crlf)
+                        // \s+(?!\S)
+                        | (plus(space) + not_ahead(not_space))
+                        // \s+
+                        | plus(space),
+                    unicode_split_llama3),
+            };
+            break;
         case LLAMA_VOCAB_PRE_TYPE_RAON:
             {
                 // (?:(?:(?![<cjk>])\p{L})\p{M}*)+
@@ -2793,6 +2814,9 @@ void llama_vocab::impl::load(llama_model_loader & ml, const LLM_KV & kv) {
             } else if (tokenizer_pre == "flint") {
                 pre_type = LLAMA_VOCAB_PRE_TYPE_FLINT;
                 clean_spaces = false;
+            } else if (tokenizer_pre == "evenpulse") {
+                pre_type = LLAMA_VOCAB_PRE_TYPE_EVENPULSE;
+                add_bos = true;
             } else if (tokenizer_pre == "default") {
                 pre_type = LLAMA_VOCAB_PRE_TYPE_DEFAULT;
             } else if (tokenizer_pre == "minicpm5") {

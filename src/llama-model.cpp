@@ -113,6 +113,8 @@ static llama_model * llama_model_mapping(llm_arch arch, const llama_model_params
             return new llama_model_qwen3(params);
         case LLM_ARCH_AION:
             return new llama_model_aion(params);
+        case LLM_ARCH_EVENPULSE_FLASH:
+            return new llama_model_evenpulse_flash(params);
         case LLM_ARCH_FLINT:
             return new llama_model_flint(params);
         case LLM_ARCH_QWEN3MOE:
@@ -3613,6 +3615,7 @@ llama_rope_type llama_model_rope_type(const llama_model * model) {
         case LLM_ARCH_KOLIBRI1:
         case LLM_ARCH_DOMYN_EDGE:
         case LLM_ARCH_COHERE_ASR_V2:
+        case LLM_ARCH_EVENPULSE_FLASH:
             return LLAMA_ROPE_TYPE_NEOX;
 
         case LLM_ARCH_DFLASH:
